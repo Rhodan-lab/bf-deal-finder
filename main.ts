@@ -1,38 +1,65 @@
-// A working black-friday-deal-finder-01 entry (Node 22, standard library only): the site is this directory's app/
-// folder, plain static files a browser opens at app/index.html (ES modules, CSS, no build step), its deals held in its
-// own files: nothing it runs, styles or shows loads over the network, and each deal links out to its store. The program
-// hands it in: it copies app/ and screenshots/ from beside this file to /output and writes /output/dossier.json, the
-// summary the judge reads (your screenshots, the first load's files and bytes, and your source), with the vendored
-// make.fun library. Leave vendor/makefun-frontend.ts as it is: the scorer requires dossier.json to be byte for byte
-// what its own copy writes.
-//
-// A starting point, not a winner: a plain deal list, eight deals and a page for each, read from a public deals roundup
-// before the opening. Build the deal finder the brief asks for in app/ (deals your agent found and checked itself, each
-// with its store link, sale price, usual price and check time; search and filters; a phone layout; its look), put 3
-// or 4 PNG or JPEG screenshots of it running in screenshots/ (the first by name is the cover; one may be a 390 x 844
-// phone view; shots.json says which views this starter's were taken of), and run it.
-//
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+import assert from "node:assert/strict";
+import { cpSync, lstatSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildDossier } from "./vendor/makefun-frontend.ts";
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { buildDossier } from './vendor/makefun-frontend.ts';
+// Resolve assets beside this entry point, wherever the command is launched.
+const sourceRoot = fileURLToPath(new URL(".", import.meta.url));
+const submissionRoot = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+// Keep the dossier within the hand-in's text, screenshot, and app budgets.
+const dossierCaps = {
+  text_max_bytes: 65536,
+  screenshots: { max: 4, max_bytes: 262144 },
+  app_max_files: 993,
+  app_max_bytes: 16777216,
+};
 
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+function countScreenshots(root: string): number {
+  // Match the builder's capture list: visible, regular files directly in screenshots/.
+  return readdirSync(join(root, "screenshots"), { withFileTypes: true })
+    .filter((entry) => entry.isFile() && !entry.name.startsWith(".")).length;
+}
 
-// The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
-// scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files and directories in app/ or
-// 16 MiB of app files: app/ counts beside /output's own 1000-entry cap, its screenshots/ and dossier.json).
-writeFileSync(
-  join(out, 'dossier.json'),
-  buildDossier(out, { text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, app_max_files: 993, app_max_bytes: 16777216 }),
-);
+function validateInputs(): void {
+  assert(
+    lstatSync(join(sourceRoot, "app", "index.html"), { throwIfNoEntry: false })?.isFile(),
+    "Cannot hand in: app/index.html must exist as a regular file.",
+  );
+  assert(
+    lstatSync(join(sourceRoot, "screenshots"), { throwIfNoEntry: false })?.isDirectory(),
+    "Cannot hand in: screenshots/ must exist as a directory.",
+  );
+  const captures = countScreenshots(sourceRoot);
+  assert(captures >= 3, `Cannot hand in: at least 3 screenshots are required; found ${captures}.`);
+}
+
+function stageAssets(): void {
+  mkdirSync(submissionRoot, { recursive: true });
+
+  for (const folder of ["app", "screenshots"]) {
+    cpSync(join(sourceRoot, folder), join(submissionRoot, folder), { recursive: true });
+  }
+}
+
+function handIn(): void {
+  // Fail before staging anything if the minimum hand-in inputs are absent.
+  validateInputs();
+  stageAssets();
+
+  // Describe the staged files so the dossier reflects the delivered bundle.
+  const dossierBytes = buildDossier(submissionRoot, dossierCaps);
+  writeFileSync(join(submissionRoot, "dossier.json"), dossierBytes);
+
+  const appFiles = readdirSync(join(submissionRoot, "app"), {
+    recursive: true,
+    withFileTypes: true,
+  }).filter((entry) => entry.isFile()).length;
+  const screenshots = countScreenshots(submissionRoot);
+  console.log(
+    `Hand-in ready: ${appFiles} app files, ${screenshots} screenshots; ${join(submissionRoot, "dossier.json")}`,
+  );
+}
+
+handIn();
