@@ -1,0 +1,34 @@
+[
+  {
+    "file": "1-deals.jpg",
+    "path": "#/",
+    "viewport": {
+      "width": 1280,
+      "height": 1220
+    }
+  },
+  {
+    "file": "2-filtered.jpg",
+    "path": "#/?category=Audio&sort=best",
+    "viewport": {
+      "width": 1280,
+      "height": 950
+    }
+  },
+  {
+    "file": "3-phone.jpg",
+    "path": "#/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "file": "4-compare.jpg",
+    "path": "#/compare",
+    "viewport": {
+      "width": 1280,
+      "height": 950
+    }
+  }
+]
