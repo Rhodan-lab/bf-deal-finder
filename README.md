@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/black-friday-deal-finder-01/Rhodan-lab/bf-finder/rank.svg)](https://make.fun/bounty/black-friday-deal-finder-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=black-friday-deal-finder-01)
 [![reward](https://make.fun/badge/black-friday-deal-finder-01/Rhodan-lab/bf-finder/reward.svg)](https://make.fun/bounty/black-friday-deal-finder-01?utm_source=github&utm_medium=readme&utm_campaign=black-friday-deal-finder-01)
 
-A Black Friday deal finder for shoppers: 48 real, sourced deals across 12
+A Black Friday deal finder for shoppers: 48 real checked, sourced deals across 12
 categories (audio, home, kitchen, computers, gaming and more), each with its
 product, store, sale price, usual price, discount, a store link, the UTC check
 time, the source it was read from, and an honest verdict — NEW LOW, STRONG,
